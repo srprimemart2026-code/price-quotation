@@ -1,603 +1,477 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-:root {
-  --bg: #eef2f3;
-  --card: #ffffff;
-  --field: #f6f9fa;
-  --ink: #14282e;
-  --mute: #566b72;
-  --line: #d3dde0;
-  --acc: #0b6b66;
-  --acc-ink: #ffffff;
-  --soft: #dcefed;
-  --warn: #b3261e;
-  --side-bg: #ffffff;
-}
-
-:root[data-theme="dark"] {
-  --bg: #0b1518;
-  --card: #122125;
-  --field: #091113;
-  --ink: #e6f0f1;
-  --mute: #93abb0;
-  --line: #22353a;
-  --acc: #4fc3bb;
-  --acc-ink: #06201e;
-  --soft: #183639;
-  --warn: #ff8a80;
-  --side-bg: #0f1c20;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0b1518;
-    --card: #122125;
-    --field: #091113;
-    --ink: #e6f0f1;
-    --mute: #93abb0;
-    --line: #22353a;
-    --acc: #4fc3bb;
-    --acc-ink: #06201e;
-    --soft: #183639;
-    --warn: #ff8a80;
-    --side-bg: #0f1c20;
-  }
-}
-
-* { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  height: 100%;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: 'Inter', 'Segoe UI', 'Noto Sans Bengali', 'Kalpurush', system-ui, sans-serif;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-[hidden] { display: none !important; }
-.print-only { display: none; }
-
-/* ============ 1920x1080 FULL HD APP SHELL ============ */
-.app-shell {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-  max-width: 1920px;
-  margin: 0 auto;
-}
-
-/* Sidebar */
-.sidebar {
-  width: 260px;
-  flex-shrink: 0;
-  background: var(--side-bg);
-  border-right: 1px solid var(--line);
-  padding: 22px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 6px;
-}
-
-.brand-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--acc);
-  box-shadow: 0 0 0 5px var(--soft);
-  flex-shrink: 0;
-}
-
-.brand strong { display: block; font-size: 1rem; letter-spacing: 0.02em; }
-.brand span { display: block; font-size: 0.76rem; color: var(--mute); }
-
-.side-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.side-nav button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  text-align: left;
-  font: 600 0.92rem/1.2 inherit;
-  color: var(--mute);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  padding: 12px 14px;
-  cursor: pointer;
-}
-
-.side-nav button:hover {
-  background: var(--field);
-  color: var(--ink);
-}
-
-.side-nav button.on {
-  background: var(--acc);
-  color: var(--acc-ink);
-  border-color: var(--acc);
-}
-
-.nav-ico { font-size: 1.05rem; }
-
-.side-hud {
-  background: var(--field);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px;
-  display: grid;
-  gap: 8px;
-}
-
-.hud-title {
-  font-size: 0.76rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--mute);
-  margin-bottom: 2px;
-}
-
-.hud-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.86rem;
-}
-
-.hud-row strong { color: var(--acc); font-weight: 700; }
-
-.side-footer {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.side-sub-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.contact-badge {
-  text-align: center;
-  font-size: 0.78rem;
-  color: var(--mute);
-  background: var(--soft);
-  padding: 7px;
-  border-radius: 8px;
-  font-weight: 600;
-}
-
-/* Workspace Main Area */
-.workspace-main {
-  flex: 1;
-  min-width: 0;
-  padding: 22px 26px;
-  display: flex;
-  flex-direction: column;
-}
-
-.pane {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-
-.ws-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 18px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-}
-
-.header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-h1 { font-size: 1.5rem; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
-h2 { font-size: 1.05rem; margin: 0 0 10px; font-weight: 600; }
-.sub { margin: 2px 0 0; color: var(--mute); font-size: 0.9rem; }
-.hint-inline { font-size: 0.8rem; color: var(--mute); }
-
-.panel, .box {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 18px;
-}
-
-.fill-panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.section-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-/* ============ WIDESCREEN GRIDS (1920x1080) ============ */
-/* 1. Quote Grid */
-.quote-grid {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 18px;
-  flex: 1;
-  min-height: 0;
-}
-
-.quote-right {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-height: 0;
-}
-
-.preview-panel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.preview-panel textarea {
-  flex: 1;
-  min-height: 180px;
-  font-size: 0.88rem;
-  line-height: 1.45;
-  background: var(--field);
-}
-
-/* 2. Reply Helper 3-Column Grid */
-.reply-grid {
-  display: grid;
-  grid-template-columns: 360px 1fr 360px;
-  gap: 18px;
-  flex: 1;
-  min-height: 0;
-}
-
-.reply-col {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-height: 0;
-}
-
-.scroll-col {
-  overflow-y: auto;
-  max-height: calc(100vh - 135px);
-  padding-right: 4px;
-}
-
-.best-box { border-color: var(--acc); }
-.best-box textarea { flex: 1; min-height: 180px; }
-
-/* 3. Order Desk & Follow-up Split Grid */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 13px 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.stat-card span { font-size: 0.85rem; color: var(--mute); font-weight: 500; }
-.stat-card strong { font-size: 1.3rem; color: var(--acc); }
-
-.orders-grid {
-  display: grid;
-  grid-template-columns: 420px 1fr;
-  gap: 18px;
-  flex: 1;
-  min-height: 0;
-}
-
-.scroll-area {
-  overflow: auto;
-  max-height: calc(100vh - 280px);
-}
-
-/* Inputs & Buttons */
-input, textarea, select {
-  width: 100%;
-  font: inherit;
-  font-size: 0.92rem;
-  color: var(--ink);
-  background: var(--field);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 9px 11px;
-}
-
-textarea { resize: vertical; }
-input:focus, textarea:focus, select:focus, button:focus-visible {
-  outline: 2px solid var(--acc);
-  outline-offset: 2px;
-}
-
-.btn, button {
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 600;
-  border-radius: 8px;
-  padding: 9px 14px;
-  cursor: pointer;
-  border: 1px solid var(--acc);
-  background: var(--acc);
-  color: var(--acc-ink);
-}
-
-.w-full { width: 100%; }
-.btn.sm, button.sm { padding: 6px 10px; font-size: 0.78rem; }
-.btn.sec { background: var(--soft); color: var(--ink); border-color: var(--line); }
-.btn.outline, button.outline { background: transparent; color: var(--acc); }
-.btn.ghost, button.ghost {
-  background: transparent;
-  color: var(--mute);
-  border-color: var(--line);
-  font-weight: 500;
-  padding: 7px 11px;
-  font-size: 0.8rem;
-}
-
-button.x {
-  background: transparent;
-  color: var(--warn);
-  border-color: var(--line);
-  padding: 6px 9px;
-}
-
-button.done {
-  background: transparent;
-  color: var(--acc);
-  border-color: var(--acc);
-}
-
-.row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.panel-bottom-bar { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
-.sep { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
-
-/* Tables */
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 500px; }
-th {
-  position: sticky;
-  top: 0;
-  background: var(--card);
-  z-index: 2;
-  font-size: 0.8rem;
-  color: var(--mute);
-  text-align: left;
-  font-weight: 600;
-  padding: 8px 6px;
-  border-bottom: 1px solid var(--line);
-}
-td { padding: 7px 6px; vertical-align: middle; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
-tr:last-child td { border-bottom: 0; }
-td.n input { min-width: 180px; }
-td.p input { width: 100px; }
-td.q input { width: 70px; text-align: center; }
-td.t { white-space: nowrap; font-weight: 600; padding-left: 8px; }
-
-.calc-extras {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.sum {
-  background: var(--soft);
-  border-radius: 10px;
-  padding: 12px 14px;
-  margin-top: 10px;
-  display: grid;
-  gap: 5px;
-}
-.sum-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.92rem; }
-.sum-row.big {
-  font-size: 1.18rem;
-  font-weight: 700;
-  padding-top: 6px;
-  margin-top: 2px;
-  border-top: 1px solid var(--line);
-}
-.sum-row.due { font-size: 1.04rem; font-weight: 700; color: var(--acc); }
-.sum-row.meta { font-size: 0.84rem; color: var(--mute); }
-
-.info-list { margin: 10px 0 0; }
-.info-list div {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 0 0;
-  font-size: 0.88rem;
-}
-.info-list dt { color: var(--mute); }
-.info-list dd { margin: 0; font-weight: 600; }
-
-/* Reply Cards */
-.f { margin-bottom: 11px; }
-.f:last-child { margin-bottom: 0; }
-label { display: block; font-size: 0.82rem; font-weight: 500; color: var(--mute); margin-bottom: 4px; }
-
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 22px; }
-.chip {
-  border: 1px solid var(--acc);
-  color: var(--acc);
-  background: var(--soft);
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 0.76rem;
-  font-weight: 600;
-}
-.hint { color: var(--mute); font-size: 0.78rem; margin-top: 6px; }
-
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px 14px;
-  margin-bottom: 10px;
-}
-.card.hit { border-color: var(--acc); }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
-.tag {
-  font-size: 0.72rem;
-  font-weight: 600;
-  background: var(--acc);
-  color: var(--acc-ink);
-  border-radius: 5px;
-  padding: 2px 7px;
-  margin-left: 8px;
-}
-.card textarea { min-height: 68px; font-size: 0.88rem; }
-
-/* Order Desk & Follow-up Extras */
-.smart-box {
-  background: var(--field);
-  border: 1px dashed var(--acc);
-  border-radius: 10px;
-  padding: 10px;
-  margin-bottom: 12px;
-}
-.smart-row { display: flex; gap: 8px; align-items: flex-start; }
-.smart-row textarea { min-height: 52px; flex: 1; font-size: 0.85rem; }
-
-.filter-bar { display: flex; gap: 8px; }
-.filter-bar input { width: 220px; padding: 6px 10px; font-size: 0.84rem; }
-.filter-bar select { width: auto; padding: 6px 10px; font-size: 0.84rem; }
-
-.status-sel { width: auto; min-width: 108px; padding: 5px 8px; font-size: 0.8rem; font-weight: 600; }
-.act-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-
-.fu-link {
-  color: var(--acc);
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-decoration: none;
-  display: inline-block;
-  margin-top: 2px;
-}
-.fu-link:hover { text-decoration: underline; }
-.fu-badge {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--soft);
-  color: var(--acc);
-  margin-top: 3px;
-}
-.fu-badge.overdue {
-  background: #ffebee;
-  color: #b3261e;
-}
-:root[data-theme="dark"] .fu-badge.overdue {
-  background: #3e1919;
-  color: #ff8a80;
-}
-
-.form-grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
-.form-grid .full { grid-column: 1 / -1; }
-
-/* Toast */
-.toast {
-  position: fixed;
-  bottom: 22px;
-  right: 26px;
-  background: var(--ink);
-  color: var(--card);
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 0.86rem;
-  font-weight: 600;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 100;
-  transition: opacity 0.2s, transform 0.2s;
-  transform: translateY(10px);
-}
-.toast.show { opacity: 1; transform: translateY(0); }
-
-/* Responsive Fallback for Smaller Screens (<1280px) */
-@media (max-width: 1280px) {
-  .app-shell { flex-direction: column; }
-  .sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; }
-  .side-nav { flex-direction: row; flex-wrap: wrap; }
-  .side-hud, .contact-badge { display: none; }
-  .side-footer { margin-top: 0; flex-direction: row; }
-  .quote-grid, .reply-grid, .orders-grid { grid-template-columns: 1fr; }
-  .scroll-col, .scroll-area { max-height: none; }
-}
-
-/* Print Parcel Slip */
-@media print {
-  body > *:not(#print-slip) { display: none !important; }
-  .print-only {
-    display: block !important;
-    font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
-    color: #000;
-    padding: 20px;
-  }
-  .slip-box {
-    border: 2px solid #000;
-    border-radius: 8px;
-    padding: 18px;
-    max-width: 460px;
-    margin: 0 auto;
-  }
-  .slip-head {
-    display: flex;
-    justify-content: space-between;
-    border-bottom: 1.5px solid #000;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
-  }
-  .slip-row { margin: 8px 0; font-size: 14px; }
-  .slip-cod {
-    margin-top: 14px;
-    padding-top: 10px;
-    border-top: 1.5px dashed #000;
-    font-size: 18px;
-    font-weight: 700;
-  }
-}
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>S.R. PRIME MART — Full HD Business Workspace</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ============ LEFT SIDEBAR (1920x1080 NAVIGATION & LIVE HUD) ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <div>
+        <strong>S.R. PRIME MART</strong>
+        <span>Full HD Workspace</span>
+      </div>
+    </div>
+
+    <nav class="side-nav" id="tabs" aria-label="Workspace sections">
+      <button type="button" data-tab="quote" class="on">
+        <span class="nav-ico">🧾</span>
+        <span>Price Quotation</span>
+      </button>
+      <button type="button" data-tab="reply">
+        <span class="nav-ico">💬</span>
+        <span>Reply Helper</span>
+      </button>
+      <button type="button" data-tab="orders">
+        <span class="nav-ico">📦</span>
+        <span>Order Desk</span>
+      </button>
+      <button type="button" data-tab="followup">
+        <span class="nav-ico">🔔</span>
+        <span>Follow up Customer</span>
+      </button>
+    </nav>
+
+    <div class="side-hud">
+      <div class="hud-title">Live Business Pulse</div>
+      <div class="hud-row"><span>Total Orders</span><strong id="hud-orders">0</strong></div>
+      <div class="hud-row"><span>Pending Orders</span><strong id="hud-pending">0</strong></div>
+      <div class="hud-row"><span>Follow-ups Due</span><strong id="hud-followups">0</strong></div>
+      <div class="hud-row"><span>Total Sales</span><strong id="hud-sales">Tk 0</strong></div>
+    </div>
+
+    <div class="side-footer">
+      <button type="button" id="theme-toggle" class="btn sec w-full">🌓 Switch Theme</button>
+      <div class="side-sub-actions">
+        <button type="button" id="side-backup" class="btn ghost sm">Backup JSON</button>
+        <button type="button" id="side-restore" class="btn ghost sm">Restore</button>
+      </div>
+      <div class="contact-badge">WhatsApp: 01600-445389</div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN WORKSPACE AREA ============ -->
+  <div class="workspace-main">
+
+    <!-- ============ TAB 1: PRICE QUOTATION (2-COLUMN WIDESCREEN) ============ -->
+    <div id="pane-quote" class="pane">
+      <header class="ws-header">
+        <div>
+          <h1>Price Quotation</h1>
+          <p class="sub">দ্রুত প্রোডাক্ট হিসাব, ডিসকাউন্ট/অ্যাডভান্স, ডেলিভারি চার্জ ও লাইভ কোটেশন প্রিভিউ</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="cpy" class="btn pri">Copy Price Quotation</button>
+          <button type="button" id="send-to-order" class="btn sec">→ Send to Order Desk</button>
+          <button type="button" id="ofb" class="btn sec">Copy Order Form</button>
+          <button type="button" id="fbb" class="btn sec">Copy FB Page Link</button>
+          <button type="button" id="clear-quote" class="btn ghost">Reset</button>
+        </div>
+      </header>
+
+      <div class="quote-grid">
+        <!-- Left Column: Product Table -->
+        <section class="panel fill-panel">
+          <div class="section-top">
+            <h2>Products &amp; Pricing</h2>
+            <span class="hint-inline">Reply Helper-এর প্রোডাক্ট লিস্ট থেকে নাম লিখলে দাম অটো আসবে</span>
+          </div>
+
+          <div class="table-wrap scroll-area">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product Name</th>
+                  <th>Price (Tk)</th>
+                  <th>Qty</th>
+                  <th>Total</th>
+                  <th aria-label="Remove"></th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+
+          <div class="panel-bottom-bar">
+            <button type="button" id="add" class="btn outline">+ Add Product Row</button>
+          </div>
+        </section>
+
+        <!-- Right Column: Calculation, Delivery & Live Quotation Preview -->
+        <div class="quote-right">
+          <section class="panel">
+            <h2>Delivery &amp; Adjustments</h2>
+            <div class="f">
+              <label for="zs">Delivery Area</label>
+              <select id="zs" aria-label="Delivery area">
+                <option value="0">Inside Dhaka (Tk 70)</option>
+                <option value="1">Dhaka sub areas (Tk 110)</option>
+                <option value="2">Outside Dhaka (Tk 130)</option>
+              </select>
+            </div>
+
+            <div class="calc-extras">
+              <div class="f">
+                <label for="q-disc">Discount (Tk)</label>
+                <input id="q-disc" type="number" min="0" step="any" placeholder="0">
+              </div>
+              <div class="f">
+                <label for="q-adv">Advance Paid (Tk)</label>
+                <input id="q-adv" type="number" min="0" step="any" placeholder="0">
+              </div>
+            </div>
+
+            <div class="sum">
+              <div class="sum-row"><span>Subtotal</span><span id="sub">Tk 0</span></div>
+              <div class="sum-row"><span>Delivery Charge</span><span id="dc">Tk 70</span></div>
+              <div class="sum-row meta" id="disc-row" hidden><span>Discount</span><span id="disc-val">- Tk 0</span></div>
+              <div class="sum-row big"><span>Grand Total</span><span id="tot">Tk 0</span></div>
+              <div class="sum-row meta" id="adv-row" hidden><span>Advance Paid</span><span id="adv-val">- Tk 0</span></div>
+              <div class="sum-row due" id="due-row" hidden><span>Due on Delivery (COD)</span><span id="due-val">Tk 0</span></div>
+              <div class="sum-row meta"><span>Payment Method</span><b id="pay-method-label">Full Cash on Delivery</b></div>
+            </div>
+
+            <dl class="info-list">
+              <div><dt id="dn">Inside Dhaka</dt><dd id="d0">1-2 days</dd></div>
+            </dl>
+          </section>
+
+          <section class="panel preview-panel">
+            <div class="section-top">
+              <h2>Live Message Preview</h2>
+              <span class="hint-inline">কপি করলে ঠিক এই মেসেজটি যাবে</span>
+            </div>
+            <textarea id="quote-live-preview" readonly placeholder="প্রোডাক্ট যোগ করলে এখানে লাইভ কোটেশন মেসেজ দেখা যাবে..."></textarea>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TAB 2: REPLY HELPER (3-COLUMN WIDESCREEN) ============ -->
+    <div id="pane-reply" class="pane" hidden>
+      <header class="ws-header">
+        <div>
+          <h1>Reply Helper</h1>
+          <p class="sub">কাস্টমারের মেসেজ পেস্ট করুন, প্রোডাক্ট সিলেক্ট করুন, এক ক্লিকে রিপ্লাই কপি করুন</p>
+        </div>
+      </header>
+
+      <div class="reply-grid">
+        <!-- Col 1: Customer Message & Best Reply -->
+        <div class="reply-col">
+          <div class="box">
+            <div class="f">
+              <label for="msg">Customer message (Auto-copies best reply on paste)</label>
+              <textarea id="msg" rows="4" placeholder="e.g. vai dam koto? delivery kobe pabo?"></textarea>
+              <div class="chips" id="chips"></div>
+            </div>
+            <div class="f">
+              <label for="prod">Select Product</label>
+              <select id="prod"></select>
+            </div>
+            <div class="row-actions">
+              <button class="ghost" id="clear" type="button">Clear message</button>
+            </div>
+          </div>
+
+          <div class="box best-box fill-panel">
+            <div class="top">
+              <b>Best Suggested Reply</b>
+              <button type="button" id="bestcopy">Copy best reply</button>
+            </div>
+            <textarea id="t_best" aria-label="Best reply" placeholder="Customer message পেস্ট করলে রেডি রিপ্লাই এখানে চলে আসবে।"></textarea>
+          </div>
+        </div>
+
+        <!-- Col 2: All Reply Templates -->
+        <div class="reply-col scroll-col">
+          <div class="section-top">
+            <h2>All Reply Templates</h2>
+            <span class="hint-inline">ম্যাচ হওয়া রিপ্লাইগুলো উপরে থাকবে</span>
+          </div>
+          <div id="list" class="reply-cards-grid"></div>
+        </div>
+
+        <!-- Col 3: Store Settings & Product Database -->
+        <div class="reply-col scroll-col">
+          <div class="box" id="settings">
+            <h2>Store Settings &amp; Catalog</h2>
+            <div class="f">
+              <label for="shop">Shop name</label>
+              <input id="shop" value="S.R. Prime Mart">
+            </div>
+            <div class="f">
+              <label for="charge">Delivery charge text</label>
+              <input id="charge" placeholder="e.g. Dhaka 70 tk, outside Dhaka 130 tk">
+            </div>
+            <div class="f">
+              <label for="review">Review link</label>
+              <input id="review" placeholder="Facebook review post link">
+            </div>
+            <div class="f">
+              <label for="pay">Advance payment details</label>
+              <input id="pay" placeholder="e.g. bKash (Personal): 01XXXXXXXXX">
+            </div>
+            <div class="f">
+              <label for="policy">Return / problem policy (one line)</label>
+              <input id="policy" placeholder="e.g. পণ্যে সমস্যা থাকলে ডেলিভারির সময় জানাবেন">
+            </div>
+            <div class="f">
+              <label for="plist">Products (Name | Price, one per line)</label>
+              <textarea id="plist" rows="8" placeholder="Steel Bracelet | 450&#10;Silver Ring | 300&#10;Wrist Watch | 1200"></textarea>
+              <div class="row-actions">
+                <button class="ghost" id="imp" type="button">Import CSV / Excel</button>
+                <input type="file" id="file" accept=".csv,.tsv,.txt" hidden>
+              </div>
+              <div class="hint">Excel থেকে Name ও Price কপি করে পেস্ট করতে পারেন অথবা CSV ফাইল ইমপোর্ট করতে পারেন।</div>
+            </div>
+
+            <hr class="sep">
+            <div class="f">
+              <label>Workspace Backup &amp; Restore (JSON)</label>
+              <div class="row-actions">
+                <button type="button" class="btn sec sm" id="backup-json">Download Backup</button>
+                <button type="button" class="btn ghost sm" id="restore-json">Restore Backup</button>
+                <input type="file" id="restore-file" accept=".json,application/json" hidden>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TAB 3: ORDER DESK (SPLIT ENTRY + FULL TABLE) ============ -->
+    <div id="pane-orders" class="pane" hidden>
+      <header class="ws-header">
+        <div>
+          <h1>Order Desk</h1>
+          <p class="sub">কাস্টমারের অর্ডার সেভ, স্ট্যাটাস ট্র্যাক, পার্সেল স্লিপ প্রিন্ট ও কুরিয়ার CSV এক্সপোর্ট</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="export-csv" class="btn pri">Export Full CSV</button>
+          <button type="button" id="export-courier" class="btn sec">Courier CSV (Steadfast/Pathao)</button>
+        </div>
+      </header>
+
+      <div class="stats-grid" id="order-stats">
+        <div class="stat-card"><span>Total Orders</span><strong id="st-count">0</strong></div>
+        <div class="stat-card"><span>Pending Orders</span><strong id="st-pending">0</strong></div>
+        <div class="stat-card"><span>Delivered Orders</span><strong id="st-delivered">0</strong></div>
+        <div class="stat-card"><span>Total Sales</span><strong id="st-sales">Tk 0</strong></div>
+      </div>
+
+      <div class="orders-grid">
+        <!-- Left: New Order Entry -->
+        <section class="panel order-entry-panel">
+          <h2>New Order Entry</h2>
+
+          <div class="smart-box">
+            <label for="smart-paste">⚡ Smart Paste (মেসেজ পেস্ট করলে নাম, ফোন ও ঠিকানা অটো বসবে)</label>
+            <div class="smart-row">
+              <textarea id="smart-paste" rows="2" placeholder="নাম: রাফি আহমেদ&#10;ফোন: 01712345678&#10;ঠিকানা: উত্তরা, ঢাকা"></textarea>
+              <button type="button" id="btn-parse-order" class="btn sec sm">Auto-Fill</button>
+            </div>
+          </div>
+
+          <form id="order-form" class="form-grid">
+            <div class="f">
+              <label for="o-name">Customer Name</label>
+              <input id="o-name" required placeholder="কাস্টমারের নাম">
+            </div>
+            <div class="f">
+              <label for="o-phone">Mobile Number</label>
+              <input id="o-phone" required placeholder="01XXXXXXXXX">
+            </div>
+            <div class="f full">
+              <label for="o-addr">Full Address</label>
+              <input id="o-addr" required placeholder="বাসা/রোড, থানা, জেলা">
+            </div>
+            <div class="f full">
+              <label for="o-prod">Product &amp; Qty</label>
+              <input id="o-prod" required placeholder="e.g. Steel Bracelet × 1">
+            </div>
+            <div class="f">
+              <label for="o-total">COD Amount (Tk)</label>
+              <input id="o-total" type="number" min="0" placeholder="0">
+            </div>
+            <div class="f">
+              <label for="o-status">Status</label>
+              <select id="o-status">
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Returned">Returned</option>
+              </select>
+            </div>
+            <div class="f full">
+              <label for="o-note">Delivery Note (Optional)</label>
+              <input id="o-note" placeholder="e.g. কল দিয়ে ডেলিভারি করবেন">
+            </div>
+            <div class="f full row-actions">
+              <button type="submit" class="btn pri">Save Order</button>
+              <button type="button" id="clear-orders" class="btn ghost">Clear All</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right: Saved Orders Table -->
+        <section class="panel fill-panel">
+          <div class="section-top">
+            <h2>Saved Orders (<span id="order-count">0</span>)</h2>
+            <div class="filter-bar">
+              <input type="search" id="order-search" placeholder="নাম, ফোন বা ঠিকানা খুঁজুন...">
+              <select id="order-filter-status" aria-label="Filter by status">
+                <option value="ALL">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Returned">Returned</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap scroll-area">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Phone</th>
+                  <th>Address</th>
+                  <th>Product</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="order-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============ TAB 4: FOLLOW UP CUSTOMER ============ -->
+    <div id="pane-followup" class="pane" hidden>
+      <header class="ws-header">
+        <div>
+          <h1>Follow up Customer</h1>
+          <p class="sub">আগ্রহী কাস্টমারের তথ্য সেভ রাখুন, দ্রুত খুঁজে বের করুন এবং এক ক্লিকে ফলো-আপ বা অর্ডার কনভার্ট করুন</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="fu-export-csv" class="btn sec">Export Follow-ups CSV</button>
+        </div>
+      </header>
+
+      <div class="stats-grid">
+        <div class="stat-card"><span>Total Leads</span><strong id="fu-st-total">0</strong></div>
+        <div class="stat-card"><span>Today's Follow-up</span><strong id="fu-st-today">0</strong></div>
+        <div class="stat-card"><span>Hot Leads</span><strong id="fu-st-hot">0</strong></div>
+        <div class="stat-card"><span>Confirmed</span><strong id="fu-st-confirmed">0</strong></div>
+      </div>
+
+      <div class="orders-grid">
+        <!-- Left: Add Follow-up Customer -->
+        <section class="panel order-entry-panel">
+          <h2>Add Follow-up Customer</h2>
+          <form id="fu-form" class="form-grid">
+            <div class="f">
+              <label for="fu-name">Customer Name</label>
+              <input id="fu-name" required placeholder="কাস্টমারের নাম">
+            </div>
+            <div class="f">
+              <label for="fu-phone">Mobile / WhatsApp</label>
+              <input id="fu-phone" placeholder="01XXXXXXXXX">
+            </div>
+            <div class="f full">
+              <label for="fu-fb">Facebook / Messenger Link বা ID নাম</label>
+              <input id="fu-fb" placeholder="https://facebook.com/... অথবা Messenger নাম">
+            </div>
+            <div class="f">
+              <label for="fu-prod">Interested Product</label>
+              <input id="fu-prod" list="sr_dl_products" placeholder="যে প্রোডাক্টে আগ্রহী">
+            </div>
+            <div class="f">
+              <label for="fu-price">Quoted Price (Tk)</label>
+              <input id="fu-price" type="number" min="0" placeholder="0">
+            </div>
+            <div class="f">
+              <label for="fu-date">Next Follow-up Date</label>
+              <input id="fu-date" type="date">
+            </div>
+            <div class="f">
+              <label for="fu-status">Status</label>
+              <select id="fu-status">
+                <option value="Pending">Pending</option>
+                <option value="Hot Lead">Hot Lead</option>
+                <option value="Callback">Callback</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Not Interested">Not Interested</option>
+              </select>
+            </div>
+            <div class="f full">
+              <label for="fu-note">Note (কাস্টমার কী বলেছে)</label>
+              <textarea id="fu-note" rows="2" placeholder="যেমন: বেতন পেলে শুক্রবারে অর্ডার করবে, বা সাইজ কনফার্ম করবে..."></textarea>
+            </div>
+            <div class="f full row-actions">
+              <button type="submit" class="btn pri">Save Customer</button>
+              <button type="button" id="fu-clear-all" class="btn ghost">Clear All</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right: Saved Follow-up List -->
+        <section class="panel fill-panel">
+          <div class="section-top">
+            <h2>Follow-up List (<span id="fu-count">0</span>)</h2>
+            <div class="filter-bar">
+              <input type="search" id="fu-search" placeholder="নাম, ফোন, প্রোডাক্ট বা নোট খুঁজুন...">
+              <select id="fu-filter" aria-label="Filter follow-ups">
+                <option value="ALL">All Customers</option>
+                <option value="TODAY">Today's Follow-up</option>
+                <option value="OVERDUE">Overdue</option>
+                <option value="Hot Lead">Hot Lead</option>
+                <option value="Pending">Pending</option>
+                <option value="Callback">Callback</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Not Interested">Not Interested</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap scroll-area">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Contact / FB</th>
+                  <th>Product</th>
+                  <th>Follow-up</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fu-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Printable Parcel Slip / Invoice Area -->
+<div id="print-slip" class="print-only" aria-hidden="true"></div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
