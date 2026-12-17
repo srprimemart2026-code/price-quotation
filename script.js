@@ -515,7 +515,8 @@ function srGetSyncedProducts(){
       exportedAt: new Date().toISOString(),
       rh_settings: JSON.parse(localStorage.getItem("rh_settings") || "null"),
       sr_quote_items: JSON.parse(localStorage.getItem("sr_quote_items") || "null"),
-      sr_orders_list: JSON.parse(localStorage.getItem("sr_orders_list") || "null")
+      sr_orders_list: JSON.parse(localStorage.getItem("sr_orders_list") || "null"),
+      sr_followups_list: JSON.parse(localStorage.getItem("sr_followups_list") || "null")
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
@@ -545,6 +546,7 @@ function srGetSyncedProducts(){
         if(data.rh_settings) localStorage.setItem("rh_settings", JSON.stringify(data.rh_settings));
         if(data.sr_quote_items) localStorage.setItem("sr_quote_items", JSON.stringify(data.sr_quote_items));
         if(data.sr_orders_list) localStorage.setItem("sr_orders_list", JSON.stringify(data.sr_orders_list));
+        if(data.sr_followups_list) localStorage.setItem("sr_followups_list", JSON.stringify(data.sr_followups_list));
         srToast("Backup restored! Reloading...");
         setTimeout(function(){ location.reload(); }, 600);
       }catch(err){
@@ -599,6 +601,15 @@ function srGetSyncedProducts(){
     $("o-prod").value = prodText;
     $("o-total").value = String(Math.round(amount || 0));
     $("o-name").focus();
+  };
+
+  window.srFillOrderFromFollowup = function(name, phone, prodText, amount, note){
+    if(name) $("o-name").value = name;
+    if(phone) $("o-phone").value = phone;
+    if(prodText) $("o-prod").value = prodText;
+    if(amount) $("o-total").value = String(Math.round(parseFloat(amount) || 0));
+    if(note) $("o-note").value = note;
+    $("o-addr").focus();
   };
 
   $("btn-parse-order").addEventListener("click", function(){
@@ -678,7 +689,7 @@ function srGetSyncedProducts(){
     $("order-count").textContent = String(list.length);
 
     if(!list.length){
-      $("order-rows").innerHTML = '<tr><td colspan="7" style="color:var(--mute);padding:14px 6px">কোনো অর্ডার পাওয়া যায়নি।</td></tr>';
+      $("order-rows").innerHTML = '<tr><td colspan="7" style="color:var(--mute);padding:14px 6px">কোনো অর্ডার পাওয়া যায়নি।</td></tr>';
       return;
     }
 
@@ -818,4 +829,249 @@ function srGetSyncedProducts(){
   });
 
   renderOrders();
+})();
+
+/* ===== TAB 4: FOLLOW UP CUSTOMER ===== */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var STATUSES = ["Pending", "Hot Lead", "Callback", "Confirmed", "Not Interested"];
+  var listData = [];
+
+  try{
+    var saved = JSON.parse(localStorage.getItem("sr_followups_list") || "null");
+    if(Array.isArray(saved)) listData = saved;
+  }catch(e){}
+
+  function saveFollowups(){
+    try{ localStorage.setItem("sr_followups_list", JSON.stringify(listData)); }catch(e){}
+  }
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function todayStr(){
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function formatWa(phone){
+    var clean = String(phone || "").replace(/[^\d]/g, "");
+    if(!clean) return "";
+    if(clean.indexOf("88") === 0) return clean;
+    if(clean.indexOf("01") === 0) return "88" + clean;
+    return clean;
+  }
+
+  function isUrl(str){
+    return /^https?:\/\//i.test(String(str || "").trim());
+  }
+
+  function updateStats(){
+    var today = todayStr();
+    var dueCount = 0, todayCount = 0, hotCount = 0, confirmedCount = 0;
+
+    listData.forEach(function(item){
+      var closed = item.status === "Confirmed" || item.status === "Not Interested";
+      if(item.status === "Hot Lead") hotCount++;
+      if(item.status === "Confirmed") confirmedCount++;
+      if(item.date && !closed){
+        if(item.date === today) todayCount++;
+        if(item.date <= today) dueCount++;
+      }
+    });
+
+    if($("fu-st-total")) $("fu-st-total").textContent = String(listData.length);
+    if($("fu-st-today")) $("fu-st-today").textContent = String(todayCount);
+    if($("fu-st-hot")) $("fu-st-hot").textContent = String(hotCount);
+    if($("fu-st-confirmed")) $("fu-st-confirmed").textContent = String(confirmedCount);
+    if($("hud-followups")) $("hud-followups").textContent = String(dueCount);
+  }
+
+  function getFiltered(){
+    var q = ($("fu-search").value || "").trim().toLowerCase();
+    var flt = $("fu-filter").value;
+    var today = todayStr();
+
+    return listData.map(function(item, idx){ return { item: item, idx: idx }; }).filter(function(entry){
+      var it = entry.item;
+      var closed = it.status === "Confirmed" || it.status === "Not Interested";
+
+      if(flt === "TODAY" && !(it.date === today && !closed)) return false;
+      if(flt === "OVERDUE" && !(it.date && it.date < today && !closed)) return false;
+      if(flt !== "ALL" && flt !== "TODAY" && flt !== "OVERDUE" && it.status !== flt) return false;
+
+      if(!q) return true;
+      var hay = [it.name, it.phone, it.fb, it.prod, it.note, it.status, it.date].join(" ").toLowerCase();
+      return hay.indexOf(q) > -1;
+    });
+  }
+
+  function render(){
+    updateStats();
+    var rows = getFiltered();
+    var today = todayStr();
+    $("fu-count").textContent = String(rows.length);
+
+    if(!rows.length){
+      $("fu-rows").innerHTML = '<tr><td colspan="6" style="color:var(--mute);padding:14px 6px">কোনো কাস্টমার পাওয়া যায়নি।</td></tr>';
+      return;
+    }
+
+    $("fu-rows").innerHTML = rows.map(function(entry){
+      var it = entry.item, i = entry.idx;
+      var closed = it.status === "Confirmed" || it.status === "Not Interested";
+      var opts = STATUSES.map(function(s){
+        return '<option value="' + s + '"' + (it.status === s ? " selected" : "") + '>' + s + '</option>';
+      }).join("");
+
+      var contactHtml = "";
+      if(it.phone){
+        var wa = formatWa(it.phone);
+        contactHtml += '<div><strong>' + esc(it.phone) + '</strong>' +
+          (wa ? ' <a class="fu-link" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">WA</a>' : '') + '</div>';
+      }
+      if(it.fb){
+        if(isUrl(it.fb)){
+          contactHtml += '<a class="fu-link" href="' + esc(it.fb) + '" target="_blank" rel="noopener">Open FB / Chat ↗</a>';
+        }else{
+          contactHtml += '<div style="font-size:0.78rem;color:var(--mute)">FB: ' + esc(it.fb) + '</div>';
+        }
+      }
+      if(!contactHtml) contactHtml = '<span style="color:var(--mute)">—</span>';
+
+      var dateBadge = "";
+      if(it.date){
+        if(!closed && it.date < today) dateBadge = '<span class="fu-badge overdue">Overdue: ' + esc(it.date) + '</span>';
+        else if(!closed && it.date === today) dateBadge = '<span class="fu-badge">Today: ' + esc(it.date) + '</span>';
+        else dateBadge = '<div style="font-size:0.82rem;color:var(--mute)">' + esc(it.date) + '</div>';
+      }else{
+        dateBadge = '<span style="color:var(--mute)">No date</span>';
+      }
+
+      return '<tr>' +
+        '<td><strong>' + esc(it.name) + '</strong>' + (it.note ? '<div style="font-size:0.76rem;color:var(--mute)">' + esc(it.note) + '</div>' : '') + '</td>' +
+        '<td>' + contactHtml + '</td>' +
+        '<td>' + esc(it.prod || "—") + (it.price ? '<div style="font-size:0.78rem;font-weight:600;color:var(--acc)">Tk ' + esc(Number(it.price).toLocaleString("en-US")) + '</div>' : '') + '</td>' +
+        '<td>' + dateBadge + '</td>' +
+        '<td><select class="status-sel" data-fust="' + i + '" aria-label="Follow-up status">' + opts + '</select></td>' +
+        '<td><div class="act-btns">' +
+          '<button type="button" class="btn sec sm" data-fucopy="' + i + '" title="Copy follow-up message">Copy Msg</button>' +
+          '<button type="button" class="btn outline sm" data-fuorder="' + i + '" title="Send to Order Desk">→ Order</button>' +
+          '<button type="button" class="x sm" data-fudel="' + i + '" aria-label="Delete customer">✕</button>' +
+        '</div></td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  $("fu-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    listData.unshift({
+      name: $("fu-name").value.trim(),
+      phone: $("fu-phone").value.trim(),
+      fb: $("fu-fb").value.trim(),
+      prod: $("fu-prod").value.trim(),
+      price: $("fu-price").value.trim(),
+      date: $("fu-date").value || todayStr(),
+      status: $("fu-status").value || "Pending",
+      note: $("fu-note").value.trim()
+    });
+    saveFollowups();
+    render();
+    this.reset();
+    $("fu-date").value = todayStr();
+    srToast("Customer added to Follow-up");
+  });
+
+  $("fu-search").addEventListener("input", render);
+  $("fu-filter").addEventListener("change", render);
+
+  $("fu-rows").addEventListener("change", function(e){
+    var idx = e.target.getAttribute("data-fust");
+    if(idx !== null){
+      listData[+idx].status = e.target.value;
+      saveFollowups();
+      render();
+      srToast("Status: " + e.target.value);
+    }
+  });
+
+  $("fu-rows").addEventListener("click", function(e){
+    var delIdx = e.target.getAttribute("data-fudel");
+    if(delIdx !== null){
+      listData.splice(+delIdx, 1);
+      saveFollowups();
+      render();
+      srToast("Customer removed");
+      return;
+    }
+
+    var orderIdx = e.target.getAttribute("data-fuorder");
+    if(orderIdx !== null){
+      var it = listData[+orderIdx];
+      if(window.srFillOrderFromFollowup){
+        window.srFillOrderFromFollowup(it.name, it.phone, it.prod, it.price, it.note);
+      }
+      srSwitchTab("orders");
+      srToast("Sent to Order Desk");
+      return;
+    }
+
+    var copyIdx = e.target.getAttribute("data-fucopy");
+    if(copyIdx !== null){
+      var c = listData[+copyIdx];
+      var msg = "আসসালামু আলাইকুম " + (c.name ? c.name + " ভাইয়া" : "ভাইয়া") + "! " +
+        (c.prod ? c.prod + " অর্ডারটা" : "অর্ডারটা") +
+        " কি কনফার্ম করবেন? 😊 জানালে এখনই প্রসেস করে দিই।";
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(msg).then(function(){ srToast("Follow-up message copied"); });
+      }else{
+        var ta = document.createElement("textarea");
+        ta.value = msg;
+        document.body.appendChild(ta);
+        ta.select();
+        try{ document.execCommand("copy"); srToast("Follow-up message copied"); }catch(err){}
+        document.body.removeChild(ta);
+      }
+    }
+  });
+
+  $("fu-clear-all").addEventListener("click", function(){
+    if(!listData.length) return;
+    listData = [];
+    saveFollowups();
+    render();
+    srToast("All follow-ups cleared");
+  });
+
+  $("fu-export-csv").addEventListener("click", function(){
+    if(!listData.length){ srToast("No follow-ups to export"); return; }
+    var rowsArr = [["Name", "Phone", "FB/Messenger", "Product", "Price (Tk)", "Follow-up Date", "Status", "Note"]];
+    listData.forEach(function(it){
+      rowsArr.push([it.name, it.phone, it.fb, it.prod, it.price || "", it.date, it.status, it.note]);
+    });
+    var csvRows = rowsArr.map(function(cols){
+      return cols.map(function(v){
+        return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+      }).join(",");
+    });
+    var blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "sr-prime-mart-followups.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    srToast("Follow-ups CSV exported");
+  });
+
+  $("fu-date").value = todayStr();
+  render();
 })();
