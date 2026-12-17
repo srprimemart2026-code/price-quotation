@@ -32,12 +32,17 @@
         <span class="nav-ico">📦</span>
         <span>Order Desk</span>
       </button>
+      <button type="button" data-tab="followup">
+        <span class="nav-ico">🔔</span>
+        <span>Follow up Customer</span>
+      </button>
     </nav>
 
     <div class="side-hud">
       <div class="hud-title">Live Business Pulse</div>
       <div class="hud-row"><span>Total Orders</span><strong id="hud-orders">0</strong></div>
-      <div class="hud-row"><span>Pending</span><strong id="hud-pending">0</strong></div>
+      <div class="hud-row"><span>Pending Orders</span><strong id="hud-pending">0</strong></div>
+      <div class="hud-row"><span>Follow-ups Due</span><strong id="hud-followups">0</strong></div>
       <div class="hud-row"><span>Total Sales</span><strong id="hud-sales">Tk 0</strong></div>
     </div>
 
@@ -188,7 +193,7 @@
         <div class="reply-col scroll-col">
           <div class="section-top">
             <h2>All Reply Templates</h2>
-            <span class="hint-inline">ম্যাচ হওয়া রিপ্লাইগুলো উপরে থাকবে</span>
+            <span class="hint-inline">ম্যাচ হওয়া রিপ্লাইগুলো উপরে থাকবে</span>
           </div>
           <div id="list" class="reply-cards-grid"></div>
         </div>
@@ -246,7 +251,7 @@
       <header class="ws-header">
         <div>
           <h1>Order Desk</h1>
-          <p class="sub">কাস্টমারের অর্ডার সেভ, স্ট্যাটাস ট্র্যাক, পার্সেল স্লিপ প্রিন্ট ও কুরিয়ার CSV এক্সপোর্ট</p>
+          <p class="sub">কাস্টমারের অর্ডার সেভ, স্ট্যাটাস ট্র্যাক, পার্সেল স্লিপ প্রিন্ট ও কুরিয়ার CSV এক্সপোর্ট</p>
         </div>
         <div class="header-actions">
           <button type="button" id="export-csv" class="btn pri">Export Full CSV</button>
@@ -307,7 +312,7 @@
             </div>
             <div class="f full">
               <label for="o-note">Delivery Note (Optional)</label>
-              <input id="o-note" placeholder="e.g. কল দিয়ে ডেলিভারি করবেন">
+              <input id="o-note" placeholder="e.g. কল দিয়ে ডেলিভারি করবেন">
             </div>
             <div class="f full row-actions">
               <button type="submit" class="btn pri">Save Order</button>
@@ -346,6 +351,112 @@
                 </tr>
               </thead>
               <tbody id="order-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============ TAB 4: FOLLOW UP CUSTOMER ============ -->
+    <div id="pane-followup" class="pane" hidden>
+      <header class="ws-header">
+        <div>
+          <h1>Follow up Customer</h1>
+          <p class="sub">আগ্রহী কাস্টমারের তথ্য সেভ রাখুন, দ্রুত খুঁজে বের করুন এবং এক ক্লিকে ফলো-আপ বা অর্ডার কনভার্ট করুন</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="fu-export-csv" class="btn sec">Export Follow-ups CSV</button>
+        </div>
+      </header>
+
+      <div class="stats-grid">
+        <div class="stat-card"><span>Total Leads</span><strong id="fu-st-total">0</strong></div>
+        <div class="stat-card"><span>Today's Follow-up</span><strong id="fu-st-today">0</strong></div>
+        <div class="stat-card"><span>Hot Leads</span><strong id="fu-st-hot">0</strong></div>
+        <div class="stat-card"><span>Confirmed</span><strong id="fu-st-confirmed">0</strong></div>
+      </div>
+
+      <div class="orders-grid">
+        <!-- Left: Add / Edit Follow-up Customer -->
+        <section class="panel order-entry-panel">
+          <h2>Add Follow-up Customer</h2>
+          <form id="fu-form" class="form-grid">
+            <div class="f">
+              <label for="fu-name">Customer Name</label>
+              <input id="fu-name" required placeholder="কাস্টমারের নাম">
+            </div>
+            <div class="f">
+              <label for="fu-phone">Mobile / WhatsApp</label>
+              <input id="fu-phone" placeholder="01XXXXXXXXX">
+            </div>
+            <div class="f full">
+              <label for="fu-fb">Facebook / Messenger Link বা ID নাম</label>
+              <input id="fu-fb" placeholder="https://facebook.com/... অথবা Messenger নাম">
+            </div>
+            <div class="f">
+              <label for="fu-prod">Interested Product</label>
+              <input id="fu-prod" list="sr_dl_products" placeholder="যে প্রোডাক্টে আগ্রহী">
+            </div>
+            <div class="f">
+              <label for="fu-price">Quoted Price (Tk)</label>
+              <input id="fu-price" type="number" min="0" placeholder="0">
+            </div>
+            <div class="f">
+              <label for="fu-date">Next Follow-up Date</label>
+              <input id="fu-date" type="date">
+            </div>
+            <div class="f">
+              <label for="fu-status">Status</label>
+              <select id="fu-status">
+                <option value="Pending">Pending</option>
+                <option value="Hot Lead">Hot Lead</option>
+                <option value="Callback">Callback</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Not Interested">Not Interested</option>
+              </select>
+            </div>
+            <div class="f full">
+              <label for="fu-note">Note (কাস্টমার কী বলেছে)</label>
+              <textarea id="fu-note" rows="2" placeholder="যেমন: বেতন পেলে শুক্রবারে অর্ডার করবে, বা সাইজ কনফার্ম করবে..."></textarea>
+            </div>
+            <div class="f full row-actions">
+              <button type="submit" class="btn pri">Save Customer</button>
+              <button type="button" id="fu-clear-all" class="btn ghost">Clear All</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right: Saved Follow-up List -->
+        <section class="panel fill-panel">
+          <div class="section-top">
+            <h2>Follow-up List (<span id="fu-count">0</span>)</h2>
+            <div class="filter-bar">
+              <input type="search" id="fu-search" placeholder="নাম, ফোন, প্রোডাক্ট বা নোট খুঁজুন...">
+              <select id="fu-filter" aria-label="Filter follow-ups">
+                <option value="ALL">All Customers</option>
+                <option value="TODAY">Today's Follow-up</option>
+                <option value="OVERDUE">Overdue</option>
+                <option value="Hot Lead">Hot Lead</option>
+                <option value="Pending">Pending</option>
+                <option value="Callback">Callback</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Not Interested">Not Interested</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap scroll-area">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Contact / FB</th>
+                  <th>Product</th>
+                  <th>Follow-up</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fu-rows"></tbody>
             </table>
           </div>
         </section>
